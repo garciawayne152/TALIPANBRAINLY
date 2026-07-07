@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talipan Brainly - Students Helping Students</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f5f7fb;
+            color: #000411;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* SYSTEM AUTHENTICATION OVERLAY */
+        .auth-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #f5f7fb;
+            display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 20px; box-sizing: border-box;
+        }
+        .auth-box {
+            background: white; padding: 30px; border-radius: 16px; border: 1px solid #e1e5ee;
+            box-shadow: 0 10px 25px rgba(47, 83, 230, 0.05); width: 100%; max-width: 400px; text-align: center; box-sizing: border-box;
+        }
+        .auth-logo { font-size: 2rem; font-weight: 800; color: #2f53e6; margin-bottom: 5px; }
+        .auth-logo span { color: #eab308; }
+        .auth-box h3 { margin-top: 0; color: #4b5563; font-size: 1.1rem; margin-bottom: 25px; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #4b5563; margin-bottom: 5px; }
+        .input-group input { width: 100%; padding: 12px; border: 1px solid #c7d2fe; border-radius: 8px; font-size: 1rem; outline: none; box-sizing: border-box; }
+        .input-group input:focus { border-color: #2f53e6; }
+        .auth-btn { background-color: #2f53e6; color: white; border: none; width: 100%; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .switch-form-text { margin-top: 20px; font-size: 0.9rem; color: #6b7280; }
+        .switch-form-text span { color: #2f53e6; cursor: pointer; font-weight: bold; }
+
+        /* MAIN APP DASHBOARD STYLING */
+        .main-app { display: none; }
+        .navbar { background-color: #ffffff; border-bottom: 2px solid #e1e5ee; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.6rem; font-weight: 800; color: #2f53e6; }
+        .logo span { color: #eab308; }
+        .btn-profile { background-color: #ffffff; color: #2f53e6; border: 2px solid #2f53e6; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
+        .btn-profile:hover { background-color: #f0f4ff; }
+
+        .hero-search { background-color: #2f53e6; color: white; text-align: center; padding: 35px 20px; }
+        .hero-search h2 { margin: 0; font-size: 1.6rem; font-weight: 700; }
+
+        /* Layout Grid Columns */
+        .layout-grid { max-width: 1200px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 260px 1fr 280px; gap: 24px; }
+        
+        @media (max-width: 992px) {
+            .layout-grid { grid-template-columns: 1fr; }
+        }
+
+        /* SIDEBAR FOLDER ORGANIZER & LEADERBOARD */
+        .sidebar-box { background: white; border: 1px solid #e1e5ee; border-radius: 12px; padding: 20px; margin-bottom: 20px; align-self: start; }
+        .sidebar-title { font-size: 1rem; font-weight: bold; color: #000411; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .folder-list { display: flex; flex-direction: column; gap: 8px; }
+        .folder-btn { background: #f9fafb; border: 1px solid #e1e5ee; padding: 10px 12px; border-radius: 8px; text-align: left; font-size: 0.9rem; font-weight: 600; color: #4b5563; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; }
+        .folder-btn:hover, .folder-btn.active { background: #eef2ff; border-color: #2f53e6; color: #2f53e6; }
+        .folder-badge { background: #2f53e6; color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; }
+
+        /* LEADERBOARD STYLING */
+        .leaderboard-list { display: flex; flex-direction: column; gap: 10px; }
+        .leaderboard-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: #f9fafb; border: 1px solid #e1e5ee; font-size: 0.9rem; }
+        .leaderboard-item.top-three { background: #fffbeb; border-color: #fde047; }
+        .rank-number { font-weight: bold; color: #6b7280; width: 24px; }
+        .leaderboard-item.top-three .rank-number { color: #ca8a04; }
+        .user-info-name { font-weight: 600; color: #1f2937; flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 5px; }
+        .user-points-badge { background: #eef2ff; color: #2f53e6; font-size: 0.8rem; font-weight: bold; padding: 2px 6px; border-radius: 6px; }
+        .leaderboard-item.top-three .user-points-badge { background: #fef08a; color: #854d0e; }
+
+        /* Ask Question Box Interface */
+        .ask-question-box { background: white; border: 2px solid #c7d2fe; border-radius: 12px; padding: 20px; margin-bottom: 30px; }
+        .ask-box-title { font-size: 1.1rem; font-weight: bold; color: #2f53e6; margin-bottom: 12px; }
+        .ask-question-box textarea { width: 100%; padding: 12px; border: 1px solid #e1e5ee; border-radius: 8px; font-family: inherit; font-size: 0.95rem; resize: vertical; box-sizing: border-box; margin-bottom: 12px; outline: none; }
+        .ask-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .ask-controls input { padding: 10px 15px; border: 1px solid #e1e5ee; border-radius: 8px; font-size: 0.9rem; width: 220px; outline: none; }
+        .ask-controls input:focus { border-color: #2f53e6; }
+        .btn-post-question { background-color: #2f53e6; color: white; border: none; padding: 10px 24px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+
+        /* Q&A Cards Styling */
+        .feed-title { font-size: 1.2rem; color: #1f2937; margin-bottom: 20px; font-weight: bold; }
+        .question-card { background: white; border: 1px solid #e1e5ee; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .card-header { display: flex; justify-content: space-between; font-size: 0.85rem; color: #6b7280; margin-bottom: 12px; align-items: center; }
+        .subject-badge { background-color: #eef2ff; color: #2f53e6; padding: 4px 10px; border-radius: 6px; font-weight: bold; text-transform: capitalize; }
+        .question-text { font-size: 1.15rem; font-weight: 500; line-height: 1.6; margin-bottom: 20px; color: #050b1a; }
+
+        /* Answers Panels layout */
+        .answers-section { border-top: 1px solid #e1e5ee; padding-top: 20px; margin-top: 20px; }
+        .answer-box { background-color: #f9fafb; border-left: 4px solid #cbd5e1; padding: 16px; border-radius: 0 8px 8px 0; margin-bottom: 15px; position: relative; }
+        .answer-box.confirmed-best { border-left-color: #eab308; background-color: #fffbeb; }
+        
+        .answer-author { font-size: 0.85rem; color: #4b5563; margin-bottom: 8px; font-weight: bold; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .rank-tag { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: bold; color: white; }
+        .rank-beginner { background: #9ca3af; }
+        .rank-helper { background: #3b82f6; }
+        .rank-expert { background: #f59e0b; }
+        .rank-genius { background: #8b5cf6; }
+
+        .best-label { color: #b45309; font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; gap: 4px; }
+
+        /* Reward Verification Button Configuration */
+        .btn-approve { background-color: #eab308; color: #000411; border: none; padding: 6px 12px; border-radius: 14px; font-size: 0.8rem; font-weight: bold; cursor: pointer; margin-top: 8px; transition: 0.2s; }
+        .btn-approve:hover { background-color: #ca8a04; }
+
+        .action-container { display: flex; gap: 12px; }
+        .btn-answer { background-color: #10b981; color: white; border: none; padding: 12px 24px; border-radius: 24px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+
+        .input-answer-box { margin-top: 20px; display: none; flex-direction: column; gap: 10px; }
+        .input-answer-box textarea { width: 100%; padding: 15px; border: 1px solid #c7d2fe; border-radius: 8px; font-family: inherit; font-size: 1rem; box-sizing: border-box; }
+        .btn-submit { background-color: #2f53e6; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; align-self: flex-end; }
+
+        /* PROFILE DRAWER */
+        .profile-drawer {
+            position: fixed; top: 0; right: -350px; width: 320px; height: 100%; background: white; border-left: 1px solid #e1e5ee; box-shadow: -5px 0 25px rgba(0,0,0,0.08); z-index: 10000; padding: 30px 20px; transition: right 0.3s ease; box-sizing: border-box;
+        }
+        .profile-drawer.open { right: 0; }
+        .drawer-close { font-size: 1.5rem; color: #6b7280; cursor: pointer; text-align: left; margin-bottom: 20px; font-weight: bold; }
+        .profile-avatar { width: 80px; height: 80px; background: #eef2ff; border: 3px solid #2f53e6; border-radius: 50%; margin: 0 auto 15px auto; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+        .profile-name { font-size: 1.3rem; font-weight: bold; color: #000411; margin-bottom: 5px; text-align: center; }
+        .profile-rank-display { text-align: center; margin-bottom: 25px; }
+        .profile-stats { border-top: 1px solid #e1e5ee; padding-top: 20px; text-align: left; }
+        .stat-item { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.95rem; }
+        .stat-label { color: #6b7280; }
+        .stat-value { font-weight: bold; color: #1f2937; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LOGIN SYSTEM ENTRY GATE -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-box" id="loginWindow">
+            <div class="auth-logo">Talipan<span>Brainly</span></div>
+            <h3>Log in to ask your schoolmates</h3>
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="loginUser" placeholder="Enter username" value="Talipan_Student">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Enter password" value="12345">
+            </div>
+            <button class="auth-btn" onclick="handleLogin()">Log In</button>
+            <p class="switch-form-text">New to the platform? <span onclick="switchForm('signup')">Sign Up Here</span></p>
+        </div>
+
+        <div class="auth-box" id="signupWindow" style="display: none;">
+            <div class="auth-logo">Talipan<span>Brainly</span></div>
+            <h3>Create a student account</h3>
+            <div class="input-group">
+                <label>Choose Username</label>
+                <input type="text" id="signupUser" placeholder="e.g., Juan_STEM11">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="signupPass" placeholder="Create password">
+            </div>
+            <div class="input-group">
+                <label>Confirm Password</label>
+                <input type="password" id="signupConfirmPass" placeholder="Repeat password">
+            </div>
+            <button class="auth-btn" onclick="handleSignUp()">Sign Up</button>
+            <p class="switch-form-text">Already have an account? <span onclick="switchForm('login')">Log In Here</span></p>
+        </div>
+    </div>
+
+    <!-- 2. MAIN HUB INTERFACE APPLICATIONS -->
+    <div class="main-app" id="mainApp">
+        <div class="navbar">
+            <div class="logo">Talipan<span>Brainly</span></div>
+            <div>
+                <button class="btn-profile" onclick="toggleProfileDrawer(true)">👤 View Profile</button>
+            </div>
+        </div>
+
+        <div class="hero-search">
+            <h2>Clear your doubts. Ask your school community!</h2>
+        </div>
+
+        <div class="layout-grid">
+            
+            <!-- LEFT SIDEBAR: FOLDER ORGANIZER -->
+            <div class="sidebar-box">
+                <div class="sidebar-title">📂 Subject Folders</div>
+                <div class="folder-list" id="folderListContainer">
+                    <!-- Loaded dynamically via state arrays -->
+                </div>
+            </div>
+
+            <!-- CENTER MAIN FEED ACTIVITY -->
+            <div class="feed-area">
+                <div class="ask-question-box">
+                    <div class="ask-box-title">✍️ Ask a Homework Question</div>
+                    <textarea id="newQuestionText" rows="3" placeholder="Type your school question or paste an assignment problem here..."></textarea>
+                    <div class="ask-controls">
+                        <input type="text" id="newQuestionSubject" placeholder="Enter Subject (e.g., Math, Science, History)">
+                        <button class="btn-post-question" onclick="handlePostQuestion()">Post Question</button>
+                    </div>
+                </div>
+
+                <div class="feed-title" id="feedHeadingText">Active Homework Questions</div>
+                <div id="dynamicQuestionsWrapper"></div>
+            </div>
+
+            <!-- RIGHT SIDEBAR: LEADERBOARD SYSTEM -->
+            <div class="sidebar-box">
+                <div class="sidebar-title">🏆 Top 10 Brainly Students</div>
+                <div class="leaderboard-list" id="leaderboardContainer">
+                    <!-- Dynamic rendering framework updates users listed here -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 3. PROFILE DATA VIEW DRAWER -->
+    <div class="profile-drawer" id="profileDrawer">
+        <div class="drawer-close" onclick="toggleProfileDrawer(false)">✕</div>
+        <div class="profile-avatar">👨‍🎓</div>
+        <div class="profile-name" id="displayUsername">Talipan_Student</div>
+        <div class="profile-rank-display"><span class="rank-tag rank-beginner" id="displayRank">Beginner</span></div>
+        
+        <div class="profile-stats">
+            <div class="stat-item"><span class="stat-label">Total Points</span><span class="stat-value" id="profilePoints">0 points</span></div>
+            <div class="stat-item"><span class="stat-label">Answers Provided</span><span class="stat-value" id="profileAnswersCount">0</span></div>
+            <div class="stat-item"><span class="stat-label">Questions Asked</span><span class="stat-value" id="profileQuestionsCount">0</span></div>
+            <div class="stat-item"><span class="stat-label">School Community</span><span class="stat-value">Talipan NHS</span></div>
+        </div>
+    </div>
+
+    <!-- Architecture Systems Engine Scripting -->
+    <script>
+        let currentPoints = 15; // Starting base points balance for user
+        let answersGiven = 0;
+        let questionsAskedCount = 0;
+        let globalUsername = "Talipan_Student";
+        let activeFilter = "all";
+
+        // Global User Registry System Database (Used to build the live Top 10 Leaderboard)
+        let communityUsersDatabase = [
+            { username: "Einstein_STEM", points: 145 },
+            { username: "Rizal_Fan", points: 95 },
+            { username: "Maria_Clara", points: 70 },
+            { username: "Abel_HUMSS", points: 35 },
+            { username: "Grade11_Struggler", points: 10 },
+            { username: "Santi_TechVoc", points: 115 },
+            { username: "Luna_Arts", points: 55 },
+            { username: "Bonifacio_Hist", points: 40 },
+            { username: "Tesla_Junior", points: 85 },
+            { username: "Curie_Lab", points: 110 },
+            { username: "Pedro_Penduko", points: 5 }
+        ];
+
+        // Global Q&A Database Memory Arrays
+        let questionsDatabase = [
+            {
+                id: 1,
+                author: "Grade11_Struggler",
+                subject: "math",
+                text: "Paano po i-solve ito gamit ang piecewise function? 'A jeepney ride costs ₱15.00 for the first 4 kilometers, and each additional kilometer costs ₱2.00.'",
+                hasBestAnswer: false,
+                answers: [
+                    { id: 101, author: "Einstein_STEM", text: "Let x be the distance. If x <= 4, f(x) = 15. If x > 4, f(x) = 15 + 2(x - 4). So, if you ride 6km, it's 15 + 2(2) = ₱19.00.", isBest: false }
+                ]
+            },
+            {
+                id: 2,
+                author: "Abel_HUMSS",
+                subject: "communication",
+                text: "What are some local campus examples of a 'Physical Barrier' in communication inside our school classrooms?",
+                hasBestAnswer: false,
+                answers: []
+            }
+        ];
+
+        // Core Point Metric Framework
+        function calculateRank(points) {
+            if (points >= 100) return { name: "Genius", class: "rank-genius" };
+            if (points >= 50) return { name: "Expert", class: "rank-expert" };
+            if (points >= 25) return { name: "Helper", class: "rank-helper" };
+            return { name: "Beginner", class: "rank-beginner" };
+        }
+
+        function switchForm(type) {
+            document.getElementById('loginWindow').style.display = type === 'signup' ? 'none' : 'block';
+            document.getElementById('signupWindow').style.display = type === 'signup' ? 'block' : 'none';
+        }
+
+        function handleSignUp() {
+            const user = document.getElementById('signupUser').value.trim();
+            if (!user) { alert("Complete all inputs!"); return; }
+            globalUsername = user;
+            completeLoginSetup();
+        }
+
+        function handleLogin() {
+            const user = document.getElementById('loginUser').value.trim();
+            if (!user) { alert("Please enter a username!"); return; }
+            globalUsername = user;
+            completeLoginSetup();
+        }
+
+        function completeLoginSetup() {
+            document.getElementById('displayUsername').innerText = globalUsername;
+            document.getElementById('authOverlay').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            
+            // Sync current active logging user into registry array
+            syncUserPointsInDatabase();
+            
+            updateProfileCounters();
+            renderForumPage();
+            renderLeaderboard();
+        }
+
+        function toggleProfileDrawer(open) {
+            const drawer = document.getElementById('profileDrawer');
+            if (open) drawer.classList.add('open');
+            else drawer.classList.remove('open');
+        }
+
+        function syncUserPointsInDatabase() {
+            let userRecord = communityUsersDatabase.find(u => u.username === globalUsername);
+            if (userRecord) {
+                userRecord.points = currentPoints;
+            } else {
+                communityUsersDatabase.push({ username: globalUsername, points: currentPoints });
+            }
+        }
+
+        function getUserPoints(username) {
+            if (username === globalUsername) return currentPoints;
+            let found = communityUsersDatabase.find(u => u.username === username);
+            return found ? found.points : 0;
+        }
+
+        function addPointsToUser(username, pointValue) {
+            if (username === globalUsername) {
+                currentPoints += pointValue;
+            }
+            let found = communityUsersDatabase.find(u => u.username === username);
+            if (found) {
+                found.points += pointValue;
+            } else {
+                communityUsersDatabase.push({ username: username, points: pointValue });
+            }
+        }
+
+        function handlePostQuestion() {
+            const text = document.getElementById('newQuestionText').value.trim();
+            const subjectInput = document.getElementById('newQuestionSubject').value.trim().toLowerCase();
+
+            if (!text || !subjectInput) {
+                alert("Please complete both input fields!");
+                return;
+            }
+
+            questionsDatabase.unshift({
+                id: Date.now(),
+                author: globalUsername,
+                subject: subjectInput,
+                text: text,
+                hasBestAnswer: false,
+                answers: []
+            });
+
+            document.getElementById('newQuestionText').value = "";
+            document.getElementById('newQuestionSubject').value = "";
+            questionsAskedCount += 1;
+            
+            updateProfileCounters();
+            renderForumPage();
+        }
+
+        function showAnswerInput(id) {
+            document.getElementById('inputBox' + id).style.display = 'flex';
+        }
+
+        // Answering Action: Grants initial +5 effort points
+        function submitAnswer(questionId) {
+            const textVal = document.getElementById('textAnswer' + questionId).value.trim();
+            if (!textVal) return;
+
+            const targetQuestion = questionsDatabase.find(q => q.id == questionId);
+            if (targetQuestion) {
+                targetQuestion.answers.push({
+                    id: Date.now(),
+                    author: globalUsername,
+                    text: textVal,
+                    isBest: false
+                });
+
+                if (targetQuestion.author === globalUsername) {
+                    alert("You answered your own question! Note: You cannot mark your own answer as Brainliest.");
+                } else {
+                    addPointsToUser(globalUsername, 5); // Reward effort instantly
+                    answersGiven += 1;
+                    alert("Answer submitted! You earned +5 points for helping.");
+                }
+            }
+
+            document.getElementById('textAnswer' + questionId).value = "";
+            document.getElementById('inputBox' + questionId).style.display = 'none';
+            
+            updateProfileCounters();
+            renderForumPage();
+            renderLeaderboard();
+        }
+
+        // Approval Action: Confirms helpfulness, allocating points instantly
+        function confirmHelpfulAnswer(questionId, answerId) {
+            const question = questionsDatabase.find(q => q.id == questionId);
+            if (!question) return;
+
+            const answer = question.answers.find(a => a.id == answerId);
+            if (!answer) return;
+
+            answer.isBest = true;
+            question.hasBestAnswer = true;
+
+            // Allocation calculation matrix
+            if (answer.author === globalUsername) {
+                addPointsToUser(globalUsername, 15);
+            } else {
+                if (question.author === globalUsername) {
+                    addPointsToUser(globalUsername, 5); // Incentive for validating answers
+                    addPointsToUser(answer.author, 15); // Brainliest award
+                    alert(`Awesome! You marked this answer as Brainliest.\n• You received +5 points!\n• ${answer.author} received an extra +15 points!`);
+                } else {
+                    addPointsToUser(answer.author, 15);
+                    alert(`Answer verified! ${answer.author} was awarded +15 bonus points.`);
+                }
+            }
+
+            updateProfileCounters();
+            renderForumPage();
+            renderLeaderboard();
+        }
+
+        function filterBySubject(subjectName) {
+            activeFilter = subjectName;
+            renderForumPage();
+        }
+
+        // TOP 10 LEADERBOARD RENDERING ENGINE
+        function renderLeaderboard() {
+            syncUserPointsInDatabase();
+            
+            // Sort registry list descending by total points
+            const sortedUsers = [...communityUsersDatabase].sort((a, b) => b.points - a.points);
+            
+            // Slice the list array to contain exactly top 10 positions
+            const topTenUsers = sortedUsers.slice(0, 10);
+            
+            const container = document.getElementById('leaderboardContainer');
+            container.innerHTML = "";
+
+            topTenUsers.forEach((user, index) => {
+                const rankPosition = index + 1;
+                const isTopThree = rankPosition <= 3 ? "top-three" : "";
+                let medalIcon = "";
+                
+                if (rankPosition === 1) medalIcon = "🥇 ";
+                else if (rankPosition === 2) medalIcon = "🥈 ";
+                else if (rankPosition === 3) medalIcon = "🥉 ";
+
+                const itemHTML = `
+                    <div class="leaderboard-item ${isTopThree}">
+                        <div class="rank-number">${rankPosition}</div>
+                        <div class="user-info-name">${medalIcon}${user.username}</div>
+                        <div class="user-points-badge">${user.points} pts</div>
+                    </div>
+                `;
+                container.innerHTML += itemHTML;
+            });
+        }
+
+        // DYNAMIC SCREEN DRAW GRAPHICS ENGINE
+        function renderForumPage() {
+            const feedWrapper = document.getElementById('dynamicQuestionsWrapper');
+            feedWrapper.innerHTML = "";
+
+            // Calculate active folder configurations
+            let countsMap = {};
+            questionsDatabase.forEach(q => { countsMap[q.subject] = (countsMap[q.subject] || 0) + 1; });
+
+            const folderContainer = document.getElementById('folderListContainer');
+            folderContainer.innerHTML = `
+                <button class="folder-btn ${activeFilter === 'all' ? 'active' : ''}" onclick="filterBySubject('all')">
+                    <span>📁 All Questions</span>
+                    <span class="folder-badge">${questionsDatabase.length}</span>
+                </button>
+            `;
+
+            Object.keys(countsMap).sort().forEach(sub => {
+                const btn = document.createElement('button');
+                btn.className = `folder-btn ${activeFilter === sub ? 'active' : ''}`;
+                btn.onclick = () => filterBySubject(sub);
+                btn.innerHTML = `<span>📁 ${sub}</span><span class="folder-badge">${countsMap[sub]}</span>`;
+                folderContainer.appendChild(btn);
+            });
+
+            const displayedQuestions = activeFilter === "all" ? questionsDatabase : questionsDatabase.filter(q => q.subject === activeFilter);
+            document.getElementById('feedHeadingText').innerText = activeFilter === "all" ? "Active Homework Questions" : `Folder: "${activeFilter}"`;
+
+            if (displayedQuestions.length === 0) {
+                feedWrapper.innerHTML = `<div style="text-align:center; padding: 40px; color:#6b7280;">No questions here yet.</div>`;
+                return;
+            }
+
+            displayedQuestions.forEach(q => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                
+                const qAuthorPoints = getUserPoints(q.author);
+                const qRank = calculateRank(qAuthorPoints);
+
+                let answersHTML = "";
+                q.answers.forEach(ans => {
+                    const ansAuthorPoints = getUserPoints(ans.author);
+                    const ansRank = calculateRank(ansAuthorPoints);
+                    const isConfirmedClass = ans.isBest ? "confirmed-best" : "";
+                    
+                    let approvalButtonHTML = "";
+                    if (!q.hasBestAnswer && q.author === globalUsername && ans.author !== globalUsername) {
+                        approvalButtonHTML = `<button class="btn-approve" onclick="confirmHelpfulAnswer('${q.id}', '${ans.id}')">⭐ Mark as Brainliest (Award Points)</button>`;
+                    }
+
+                    answersHTML += `
+                        <div class="answer-box ${isConfirmedClass}">
+                            <div class="answer-author">
+                                🟢 Answer from ${ans.author} 
+                                <span class="rank-tag ${ansRank.class}">${ansRank.name}</span>
+                                ${ans.isBest ? '<span class="best-label">👑 BRAINLIEST ANSWER (+15 pts awarded)</span>' : ''}
+                            </div>
+                            <div>${ans.text}</div>
+                            ${approvalButtonHTML}
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="subject-badge">${q.subject}</span>
+                        <div>
+                            <span>Asked by <b>${q.author}</b></span>
+                            <span class="rank-tag ${qRank.class}">${qRank.name}</span>
+                        </div>
+                    </div>
+                    <div class="question-text">${q.text}</div>
+                    <div class="answers-section">${answersHTML}</div>
+                    <div class="action-container">
+                        <button class="btn-answer" onclick="showAnswerInput('${q.id}')">Write Answer (+5 pts)</button>
+                    </div>
+                    <div class="input-answer-box" id="inputBox${q.id}">
+                        <textarea id="textAnswer${q.id}" rows="3" placeholder="Provide your comprehensive answers here..."></textarea>
+                        <button class="btn-submit" onclick="submitAnswer('${q.id}')">Submit Answer</button>
+                    </div>
+                `;
+                feedWrapper.appendChild(card);
+            });
+        }
+
+        function updateProfileCounters() {
+            const rankStatus = calculateRank(currentPoints);
+            document.getElementById('profilePoints').innerText = currentPoints + " points";
+            document.getElementById('profileAnswersCount').innerText = answersGiven;
+            document.getElementById('profileQuestionsCount').innerText = questionsAskedCount;
+            
+            const rankDisplayBadge = document.getElementById('displayRank');
+            rankDisplayBadge.innerText = rankStatus.name;
+            rankDisplayBadge.className = `rank-tag ${rankStatus.class}`;
+        }
+    </script>
+</body>
+</html>
